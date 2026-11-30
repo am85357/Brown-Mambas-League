@@ -100,7 +100,7 @@ function renderSchedule(){
     const score=final?`${number(g.home_score)} – ${number(g.away_score)}`:"VS";
     return `${heading}<section class="game-with-volunteers"><article class="game-card" data-game="${safe(g.game_id)}" tabindex="0" role="button" aria-label="View ${safe(g.home_team)} versus ${safe(g.away_team)} box score">
       <div class="game-date"><strong>${safe(dateLabel(g.date))}</strong>${safe(g.time||"Time TBD")}</div>
-      <div class="matchup"><span class="team-name">${safe(g.home_team)}${scheduleRecord(g.home_team)}</span><span class="versus">VS</span><span class="team-name">${safe(g.away_team)}${scheduleRecord(g.away_team)}</span></div>
+      <div class="matchup"><span class="team-name">${teamLabel(g.home_team,"White")}${scheduleRecord(g.home_team)}</span><span class="versus">VS</span><span class="team-name">${teamLabel(g.away_team,"Black")}${scheduleRecord(g.away_team)}</span></div>
       <div class="game-result"><strong>${safe(score)}</strong><span class="status-tag ${final?"":"upcoming"}">${safe(g.status||"Scheduled")}</span></div>
     </article>${volunteerForm(g)}</section>`;
   }).join(""):`<div class="empty-state">No games entered for ${week==="all"?"this season":"this week"} yet.<br>Add games to the <strong>Games</strong> tab in your spreadsheet.</div>`;
@@ -109,13 +109,13 @@ function renderSchedule(){
 }
 function renderPlayers(){
   const q=$("player-search").value.toLowerCase(), sort=$("player-sort").value;
-  const rows=totals().filter(p=>(p.player+" "+p.team).toLowerCase().includes(q));
+  const rows=profilePlayers().filter(p=>(p.player+" "+p.team).toLowerCase().includes(q));
   const key={points:"points",rebounds:"rebounds",ppg:"ppg",rpg:"rpg",name:"player"}[sort];
   rows.sort((a,b)=>sort==="name"?a.player.localeCompare(b.player):b[key]-a[key]);
-  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${safe(p.player)}</td><td>${safe(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="7">No player statistics yet.</td></tr>`;
+  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${playerLink(p.player,p.team)}</td><td>${teamLabel(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="7">No player statistics yet.</td></tr>`;
 }
 function leaderRows(list,valueKey,suffix){
-  return list.slice(0,10).map((p,i)=>`<div class="leader-row"><span class="leader-rank">${String(i+1).padStart(2,"0")}</span><div><div class="leader-name">${safe(p.player)}</div><div class="leader-team">${safe(p.team)}</div></div><div class="leader-value">${valueKey==="ppg"||valueKey==="rpg"?p[valueKey].toFixed(1):p[valueKey]}<small style="font:600 9px Inter;color:#8391a0"> ${suffix}</small></div></div>`).join("")||`<div class="empty-state">Leaders will appear after stats are entered.</div>`;
+  return list.slice(0,10).map((p,i)=>`<div class="leader-row"><span class="leader-rank">${String(i+1).padStart(2,"0")}</span><div><div class="leader-name">${playerLink(p.player,p.team)}</div><div class="leader-team">${teamLabel(p.team)}</div></div><div class="leader-value">${valueKey==="ppg"||valueKey==="rpg"?p[valueKey].toFixed(1):p[valueKey]}<small style="font:600 9px Inter;color:#8391a0"> ${suffix}</small></div></div>`).join("")||`<div class="empty-state">Leaders will appear after stats are entered.</div>`;
 }
 function renderLeaders(){
   const p=totals();
@@ -154,7 +154,7 @@ function renderStandings(){
   $("standings-body").innerHTML=rows.map((r,i)=>{
     const color=/^#[0-9a-f]{6}$/i.test(r.t.color||"")?r.t.color:"#f28b36";
     const diff=(r.diff>0?"+":"")+r.diff;
-    return `<tr><td>${i+1}</td><td><span class="team-dot" style="background:${color}"></span>${safe(r.t.team_name)}</td><td class="num">${r.gp}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num">${r.ties}</td><td class="num">${r.gp?(r.pct*100).toFixed(1)+"%":"—"}</td><td class="num">${r.points}</td><td class="num">${r.against}</td><td class="num">${diff}</td></tr>`;
+    return `<tr><td>${i+1}</td><td><span class="team-dot" style="background:${color}"></span>${teamLabel(r.t.team_name)}</td><td class="num">${r.gp}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num">${r.ties}</td><td class="num">${r.gp?(r.pct*100).toFixed(1)+"%":"—"}</td><td class="num">${r.points}</td><td class="num">${r.against}</td><td class="num">${diff}</td></tr>`;
   }).join("")||'<tr><td colspan="10">No teams entered yet.</td></tr>';
 }
 function renderTeams(){
@@ -162,7 +162,7 @@ function renderTeams(){
   $("teams-grid").innerHTML=leagueData.teams.map(t=>{
     const color=/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f28b36";
     const roster=teamRoster(t),record=teamRecord(t);
-    return `<button type="button" class="team-card roster-card" data-team="${safe(t.team_id)}" aria-pressed="${t.team_id===selectedTeam}" aria-controls="team-details"><span class="roster-card-title"><span class="team-dot" style="background:${color}"></span>${safe(t.team_name)}</span><span>${roster.length} players · ${record.record} record</span><span class="roster-preview">${roster.map(p=>safe(p.player)+(p.captain?" (C)":"")).join(" · ")||"Roster not entered yet"}</span><span class="roster-link">View season stats →</span></button>`;
+    return `<button type="button" class="team-card roster-card" data-team="${safe(t.team_id)}" aria-pressed="${t.team_id===selectedTeam}" aria-controls="team-details">${teamPhoto(t)}<span class="roster-card-title"><span class="team-dot" style="background:${color}"></span>${teamLabel(t.team_name)}</span><span>${roster.length} players · ${record.record} record</span><span class="roster-preview">${roster.map(p=>safe(p.player)+(p.captain?" (C)":"")).join(" · ")||"Roster not entered yet"}</span><span class="roster-link">View season stats →</span></button>`;
   }).join("")||`<div class="empty-state">Add your six teams to the Teams tab.</div>`;
   document.querySelectorAll(".roster-card").forEach(btn=>btn.addEventListener("click",()=>{selectedTeam=btn.dataset.team;document.querySelectorAll(".roster-card").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));renderTeamDetails();const panel=$("team-details");if(panel&&!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});panel.focus({preventScroll:true});}}));
   renderTeamDetails();
@@ -172,20 +172,20 @@ function renderTeamDetails(){
   panel.hidden=!t;if(!t)return;
   const record=teamRecord(t),rows=teamRoster(t),sort=$("roster-sort").value;
   rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):b[sort]-a[sort]||a.player.localeCompare(b.player));
-  $("roster-title").textContent=t.team_name;
+  $("roster-title").innerHTML=teamLabel(t.team_name);
   $("roster-record").textContent=record.record;$("roster-count").textContent=rows.length;$("roster-ppg").textContent=record.ppg.toFixed(1);
   $("roster-status").textContent=rosterError;
-  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${safe(p.player)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
+  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
 }
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
   const stats=leagueData.playerStats.filter(s=>s.game_id===id);
   $("dialog-week").textContent=`WEEK ${g.week||"—"} • ${dateLabel(g.date)}`;
   $("dialog-title").textContent="Game box score";
-  $("home-team-heading").textContent=g.home_team;$("away-team-heading").textContent=g.away_team;
+  $("home-team-heading").innerHTML=teamLabel(g.home_team,"White");$("away-team-heading").innerHTML=teamLabel(g.away_team,"Black");
   const final=(g.status||"").toLowerCase()==="final";
-  $("dialog-score").innerHTML=`<div class="score-side"><span>${safe(g.home_team)}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${safe(g.away_team)}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
-  const side=(team)=>stats.filter(s=>s.team_name===team).map(s=>`<tr><td>${safe(s.player_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td></tr>`).join("")||`<tr><td colspan="3">No player stats entered</td></tr>`;
+  $("dialog-score").innerHTML=`<div class="score-side"><span>${teamLabel(g.home_team,"White")}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${teamLabel(g.away_team,"Black")}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
+  const side=(team)=>stats.filter(s=>s.team_name===team).map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td></tr>`).join("")||`<tr><td colspan="3">No player stats entered</td></tr>`;
   $("home-stats").innerHTML=side(g.home_team);$("away-stats").innerHTML=side(g.away_team);
   $("game-dialog").showModal();
 }
@@ -225,4 +225,25 @@ $("player-sort").addEventListener("change",renderPlayers);
 $("close-dialog").addEventListener("click",()=>$("game-dialog").close());
 $("game-dialog").addEventListener("click",e=>{if(e.target===$("game-dialog"))$("game-dialog").close()});
 $("roster-sort").addEventListener("change",renderTeamDetails);
+function imageUrl(value){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+function imageMarkup(url,cls,alt){const src=imageUrl(url);return src?`<img class="${cls}" src="${safe(src)}" alt="${safe(alt)}" loading="lazy" referrerpolicy="no-referrer">`:"";}
+function teamLabel(name,jersey=""){const t=leagueData.teams.find(t=>teamMatches(name,t));return `<span class="team-label">${imageMarkup(t?.logo_url,"team-logo","")}${safe(t?.team_name||name)}${jersey?` <small class="jersey-label">(${jersey})</small>`:""}</span>`;}
+function teamPhoto(t){return imageMarkup(t.team_photo_url,"team-photo",`${t.team_name} team photo`)||'<span class="team-photo-placeholder" aria-hidden="true">🏀</span>';}
+function playerLink(name,team){return `<button type="button" class="player-link" data-player="${safe(name)}" data-player-team="${safe(team)}">${safe(name)}</button>`;}
+function profilePlayers(){const rows=totals();for(const t of leagueData.teams){for(const p of teamRoster(t)){if(!rows.some(r=>normalized(r.player)===normalized(p.player)&&teamMatches(r.team,t)))rows.push({...p,team:t.team_name});}}return rows;}
+function openPlayer(name,team){
+ const t=leagueData.teams.find(t=>teamMatches(team,t))||{team_name:team};
+ const roster=(leagueData.rosters||[]).find(r=>teamMatches(r.team_id,t)&&normalized(r.player_name)===normalized(name));
+ const stats=leagueData.playerStats.filter(s=>teamMatches(s.team_name,t)&&normalized(s.player_name)===normalized(name));
+ const games=leagueData.games.filter(g=>normalized(g.status)==="final"&&(teamMatches(g.home_team,t)||teamMatches(g.away_team,t))).sort((a,b)=>number(a.week)-number(b.week)||String(a.date).localeCompare(String(b.date)));
+ const played=new Set(stats.map(s=>s.game_id));const pts=stats.reduce((a,s)=>a+number(s.points),0),reb=stats.reduce((a,s)=>a+number(s.rebounds),0),gp=played.size;
+ $("profile-name").textContent=name;$("profile-team").innerHTML=teamLabel(team);$("profile-photo").innerHTML=imageMarkup(roster?.photo_url,"player-photo",`${name} profile photo`)||'<span class="player-photo-placeholder" aria-hidden="true">👤</span>';
+ $("profile-summary").textContent=`GP ${gp} · PTS ${pts} · REB ${reb} · PPG ${gp?(pts/gp).toFixed(1):"0.0"} · RPG ${gp?(reb/gp).toFixed(1):"0.0"}`;
+ $("profile-body").innerHTML=games.map(g=>{const home=teamMatches(g.home_team,t),own=home?g.home_score:g.away_score,opp=home?g.away_score:g.home_score,valid=String(own??"").trim()!==""&&String(opp??"").trim()!=="";const result=!valid?"—":number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T";const ss=stats.filter(s=>s.game_id===g.game_id);return `<tr><td>${safe(g.week)}</td><td>${safe(dateLabel(g.date))}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td class="result-${result}">${result}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.points),0):"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.rebounds),0):"—"}</td><td>${ss.length?"Played":"No stats / DNP"}</td></tr>`;}).join("")||'<tr><td colspan="8">No completed team games yet.</td></tr>';
+ if($("game-dialog").open)$("game-dialog").close();$("player-dialog").showModal();
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".player-link");if(b)openPlayer(b.dataset.player,b.dataset.playerTeam);});
+$("close-profile").addEventListener("click",()=>$("player-dialog").close());
+$("player-dialog").addEventListener("click",e=>{if(e.target===$("player-dialog"))$("player-dialog").close();});
+document.addEventListener("error",e=>{if(e.target instanceof HTMLImageElement)e.target.hidden=true;},true);
 init();

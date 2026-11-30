@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>League Central | Basketball League</title>
-  <link rel="stylesheet" href="styles.css?v=teams1">
+  <link rel="stylesheet" href="styles.css?v=photos1">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
   </style>
@@ -112,7 +112,11 @@
     </div>
   </dialog>
 
+  <dialog id="player-dialog" class="game-dialog" aria-labelledby="profile-name">
+    <div class="dialog-top"><div class="profile-header"><div id="profile-photo"></div><div><p class="eyebrow">PLAYER PROFILE</p><h2 id="profile-name"></h2><p id="profile-team"></p></div></div><button class="close-dialog" id="close-profile" aria-label="Close">×</button></div>
+    <p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
+  </dialog>
   <script src="config.js?v=teams1"></script>
-  <script src="app.js?v=fullseason1"></script>
+  <script src="app.js?v=photos1"></script>
 </body>
 </html>
