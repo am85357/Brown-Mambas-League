@@ -46,3 +46,7 @@ footer{max-width:1120px;margin:auto;padding:20px 24px 32px;border-top:1px solid 
 .photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.photo-action{display:inline-block;background:var(--navy);color:white;border-radius:7px;padding:9px 12px;text-decoration:none;font:700 12px Inter,Arial,sans-serif}.photo-action:hover{background:var(--navy2)}
 
 .jersey-icon{display:inline-block;flex:none;vertical-align:middle;width:25px;height:28px}@media(max-width:680px){.jersey-icon{width:20px;height:23px}}
+
+/* Larger team logos on the schedule only. */
+.schedule-list .team-logo{width:64px;height:64px;flex-shrink:0}
+@media(max-width:680px){.schedule-list .team-logo{width:44px;height:44px}}
