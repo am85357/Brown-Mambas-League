@@ -181,12 +181,20 @@ function renderTeamDetails(){
 }
 function renderTeamSchedule(t){
   const games=leagueData.games.filter(g=>teamMatches(g.home_team,t)||teamMatches(g.away_team,t)).sort((a,b)=>number(a.week)-number(b.week)||String(a.date||"").localeCompare(String(b.date||"")));
-  $("team-schedule-body").innerHTML=games.map(g=>{
+  const configuredWeeks = Number(config.seasonWeeks) || 11;
+  const weeks = [...new Set([...Array.from({length:configuredWeeks},(_,i)=>i+1), ...leagueData.games.map(g=>Number(g.week)).filter(w=>Number.isInteger(w)&&w>0)])].sort((a,b)=>a-b);
+  const gameRow = g=>{
     const home=teamMatches(g.home_team,t), own=home?g.home_score:g.away_score, opp=home?g.away_score:g.home_score;
     const final=normalized(g.status)==="final", valid=final&&String(own??"").trim()!==""&&String(opp??"").trim()!=="";
     const result=valid?(number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T"):(g.status||"Scheduled");
     return `<tr><td>${safe(g.week||"—")}</td><td>${safe(dateLabel(g.date))}</td><td>${safe(g.time||"TBD")}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td>${home?"White":"Black"}</td><td class="${valid?"result-"+result:""}">${safe(result)}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td></tr>`;
-  }).join("")||'<tr><td colspan="7">No games scheduled yet.</td></tr>';
+  };
+  $("team-schedule-body").innerHTML=weeks.map(w=>{
+    const matches=games.filter(g=>Number(g.week)===w);
+    if(matches.length)return matches.map(gameRow).join("");
+    if(w>9)return ""; // Playoff weeks only show actual scheduled games.
+    return `<tr><td>${w}</td><td>—</td><td>—</td><td><strong>Bye</strong></td><td>—</td><td>—</td><td>—</td></tr>`;
+  }).join("")+games.filter(g=>!weeks.includes(Number(g.week))).map(gameRow).join("");
 }
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
