@@ -112,7 +112,7 @@ function renderPlayers(){
   const rows=profilePlayers().filter(p=>(p.player+" "+p.team).toLowerCase().includes(q));
   const key={points:"points",rebounds:"rebounds",ppg:"ppg",rpg:"rpg",name:"player"}[sort];
   rows.sort((a,b)=>sort==="name"?a.player.localeCompare(b.player):b[key]-a[key]);
-  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${playerLink(p.player,p.team)}</td><td>${teamLabel(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="7">No player statistics yet.</td></tr>`;
+  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${playerLink(p.player,p.team,true)}</td><td>${teamLabel(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="7">No player statistics yet.</td></tr>`;
 }
 function leaderRows(list,valueKey,suffix){
   return list.slice(0,10).map((p,i)=>`<div class="leader-row"><span class="leader-rank">${String(i+1).padStart(2,"0")}</span><div><div class="leader-name">${playerLink(p.player,p.team)}</div><div class="leader-team">${teamLabel(p.team)}</div></div><div class="leader-value">${valueKey==="ppg"||valueKey==="rpg"?p[valueKey].toFixed(1):p[valueKey]}<small style="font:600 9px Inter;color:#8391a0"> ${suffix}</small></div></div>`).join("")||`<div class="empty-state">Leaders will appear after stats are entered.</div>`;
@@ -230,7 +230,12 @@ function imageUrl(value){try{const u=new URL(value);return u.protocol==="https:"
 function imageMarkup(url,cls,alt){const src=imageUrl(url);return src?`<img class="${cls}" src="${safe(src)}" alt="${safe(alt)}" loading="lazy" referrerpolicy="no-referrer">`:"";}
 function teamLabel(name,jersey=""){const t=leagueData.teams.find(t=>teamMatches(name,t));return `<span class="team-label">${imageMarkup(t?.logo_url,"team-logo","")}${safe(t?.team_name||name)}${jersey?` <svg class="jersey-icon" viewBox="0 0 40 44" width="25" height="28" role="img" aria-label="${jersey} jersey"><title>${jersey} jersey</title><path d="M12 3 L17 5 Q20 14 23 5 L28 3 L30 13 L34 19 L31 22 L31 41 L9 41 L9 22 L6 19 L10 13 Z" fill="${jersey==="White"?"#fff":"#080808"}" stroke="#8b95a5" stroke-width="1.5"/></svg>`:""}</span>`;}
 function teamPhoto(t){return imageMarkup(t.team_photo_url,"team-photo",`${t.team_name} team photo`)||'<span class="team-photo-placeholder" aria-hidden="true">🏀</span>';}
-function playerLink(name,team){return `<button type="button" class="player-link" data-player="${safe(name)}" data-player-team="${safe(team)}">${safe(name)}</button>`;}
+function playerLink(name,team,withPhoto=false){
+ const t=leagueData.teams.find(t=>teamMatches(team,t));
+ const roster=t?(leagueData.rosters||[]).find(r=>teamMatches(r.team_id,t)&&normalized(r.player_name)===normalized(name)):null;
+ const avatar=withPhoto?`<span class="list-avatar" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="17" r="8" fill="currentColor"/><path d="M8 44v-4a16 16 0 0 1 32 0v4" fill="currentColor"/></svg>${imageMarkup(roster?.photo_url,"list-avatar-image","")}</span>`:"";
+ return `<button type="button" class="player-link${withPhoto?" player-with-photo":""}" data-player="${safe(name)}" data-player-team="${safe(team)}">${avatar}<span>${safe(name)}</span></button>`;
+}
 function profilePlayers(){const rows=totals();for(const t of leagueData.teams){for(const p of teamRoster(t)){if(!rows.some(r=>normalized(r.player)===normalized(p.player)&&teamMatches(r.team,t)))rows.push({...p,team:t.team_name});}}return rows;}
 function openPlayer(name,team){
  const t=leagueData.teams.find(t=>teamMatches(team,t))||{team_name:team};
