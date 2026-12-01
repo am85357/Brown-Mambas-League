@@ -176,7 +176,7 @@ function renderTeamDetails(){
   $("team-upload-links").innerHTML=photoLink("team",t.team_id,"","Upload / change team photo")+photoLink("logo",t.team_id,"","Upload / change team logo");
   $("roster-record").textContent=record.record;$("roster-count").textContent=rows.length;$("roster-ppg").textContent=record.ppg.toFixed(1);
   $("roster-status").textContent=rosterError;
-  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
+  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name,true)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
 }
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
