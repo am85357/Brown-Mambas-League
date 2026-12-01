@@ -51,8 +51,10 @@ footer{max-width:1120px;margin:auto;padding:20px 24px 32px;border-top:1px solid 
 .schedule-list .team-logo{width:64px;height:64px;flex-shrink:0}
 @media(max-width:680px){.schedule-list .team-logo{width:44px;height:44px}}
 /* Schedule logo enlargement, with explicit minimum dimensions. */
-.schedule-list .team-label img.team-logo{width:88px;height:88px;min-width:88px;min-height:88px;max-width:none;flex:0 0 88px;object-fit:contain}
-@media(max-width:680px){.schedule-list .team-label img.team-logo{width:64px;height:64px;min-width:64px;min-height:64px;flex-basis:64px}}
+.schedule-list .team-label img.team-logo{width:70px;height:70px;min-width:70px;min-height:70px;max-width:none;flex:0 0 70px;object-fit:contain}
+@media(max-width:680px){.schedule-list .team-label img.team-logo{width:51px;height:51px;min-width:51px;min-height:51px;flex-basis:51px}}
 
 /* Players list portraits */
 .player-with-photo{display:inline-flex;align-items:center;gap:10px}.list-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:#e6eaf0;color:#8793a2}.list-avatar svg{width:80%;height:80%}.list-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e6eaf0}@media(max-width:680px){.list-avatar{width:40px;height:40px;flex-basis:40px}}
+
+.team-season-schedule{margin-top:32px}.team-season-schedule th:not(:first-child){text-align:left}.team-season-schedule td{vertical-align:middle}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>League Central | Basketball League</title>
-  <link rel="stylesheet" href="styles.css?v=playerphotos1">
+  <link rel="stylesheet" href="styles.css?v=teamschedule1">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
   </style>
@@ -97,6 +97,10 @@
         <div id="team-upload-links" class="photo-actions"></div><p id="roster-status" class="data-status error" role="status"></p>
         <div class="table-tools"><label class="select-wrap">Sort players <select id="roster-sort"><option value="name">Captain / name</option><option value="gp">Games played</option><option value="points">Total points</option><option value="rebounds">Total rebounds</option><option value="ppg">Points per game</option><option value="rpg">Rebounds per game</option></select></label></div>
         <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th></tr></thead><tbody id="roster-body"></tbody></table></div>
+        <section class="team-season-schedule" aria-labelledby="team-schedule-title">
+          <div class="section-heading"><h2 id="team-schedule-title">Full season schedule</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>TIME</th><th>OPPONENT</th><th>JERSEY</th><th>RESULT</th><th>SCORE</th></tr></thead><tbody id="team-schedule-body"></tbody></table></div>
+        </section>
       </section>
     </section>
   </main>
@@ -117,6 +121,6 @@
     <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
   </dialog>
   <script src="config.js?v=photos2"></script>
-  <script src="app.js?v=teamphotos2"></script>
+  <script src="app.js?v=teamschedule1"></script>
 </body>
 </html>

@@ -177,6 +177,16 @@ function renderTeamDetails(){
   $("roster-record").textContent=record.record;$("roster-count").textContent=rows.length;$("roster-ppg").textContent=record.ppg.toFixed(1);
   $("roster-status").textContent=rosterError;
   $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name,true)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
+  renderTeamSchedule(t);
+}
+function renderTeamSchedule(t){
+  const games=leagueData.games.filter(g=>teamMatches(g.home_team,t)||teamMatches(g.away_team,t)).sort((a,b)=>number(a.week)-number(b.week)||String(a.date||"").localeCompare(String(b.date||"")));
+  $("team-schedule-body").innerHTML=games.map(g=>{
+    const home=teamMatches(g.home_team,t), own=home?g.home_score:g.away_score, opp=home?g.away_score:g.home_score;
+    const final=normalized(g.status)==="final", valid=final&&String(own??"").trim()!==""&&String(opp??"").trim()!=="";
+    const result=valid?(number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T"):(g.status||"Scheduled");
+    return `<tr><td>${safe(g.week||"—")}</td><td>${safe(dateLabel(g.date))}</td><td>${safe(g.time||"TBD")}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td>${home?"White":"Black"}</td><td class="${valid?"result-"+result:""}">${safe(result)}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td></tr>`;
+  }).join("")||'<tr><td colspan="7">No games scheduled yet.</td></tr>';
 }
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
@@ -186,7 +196,7 @@ function openGame(id){
   $("home-team-heading").innerHTML=teamLabel(g.home_team,"White");$("away-team-heading").innerHTML=teamLabel(g.away_team,"Black");
   const final=(g.status||"").toLowerCase()==="final";
   $("dialog-score").innerHTML=`<div class="score-side"><span>${teamLabel(g.home_team,"White")}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${teamLabel(g.away_team,"Black")}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
-  const side=(team)=>stats.filter(s=>s.team_name===team).map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td></tr>`).join("")||`<tr><td colspan="3">No player stats entered</td></tr>`;
+  const side=(team)=>stats.filter(s=>{const t=leagueData.teams.find(t=>teamMatches(team,t));return t?teamMatches(s.team_name,t):normalized(s.team_name)===normalized(team);}).map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td></tr>`).join("")||`<tr><td colspan="3">No player stats entered</td></tr>`;
   $("home-stats").innerHTML=side(g.home_team);$("away-stats").innerHTML=side(g.away_team);
   $("game-dialog").showModal();
 }
