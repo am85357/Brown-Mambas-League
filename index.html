@@ -94,14 +94,14 @@
       <section id="team-details" class="team-details" tabindex="-1" hidden>
         <div class="section-heading"><div><p class="eyebrow">ROSTER &amp; SEASON STATISTICS</p><h2 id="roster-title"></h2></div></div>
         <div class="summary-grid"><article class="summary-card"><span class="summary-label">RECORD</span><strong id="roster-record"></strong></article><article class="summary-card"><span class="summary-label">PLAYERS</span><strong id="roster-count"></strong></article><article class="summary-card"><span class="summary-label">TEAM PPG</span><strong id="roster-ppg"></strong></article></div>
-        <p id="roster-status" class="data-status error" role="status"></p>
+        <div id="team-upload-links" class="photo-actions"></div><p id="roster-status" class="data-status error" role="status"></p>
         <div class="table-tools"><label class="select-wrap">Sort players <select id="roster-sort"><option value="name">Captain / name</option><option value="gp">Games played</option><option value="points">Total points</option><option value="rebounds">Total rebounds</option><option value="ppg">Points per game</option><option value="rpg">Rebounds per game</option></select></label></div>
         <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th></tr></thead><tbody id="roster-body"></tbody></table></div>
       </section>
     </section>
   </main>
 
-  <footer><span>LEAGUE CENTRAL</span><span>Community basketball • Stats updated from the league spreadsheet</span></footer>
+  <footer><span>LEAGUE CENTRAL</span><span>Community basketball • Stats updated from the league spreadsheet</span><a id="photo-admin" class="photo-action" target="_blank" rel="noopener noreferrer">Admin</a></footer>
 
   <dialog id="game-dialog" class="game-dialog">
     <div class="dialog-top"><div><p class="eyebrow" id="dialog-week">WEEK</p><h2 id="dialog-title">Game box score</h2></div><button class="close-dialog" id="close-dialog" aria-label="Close">×</button></div>
@@ -114,9 +114,9 @@
 
   <dialog id="player-dialog" class="game-dialog" aria-labelledby="profile-name">
     <div class="dialog-top"><div class="profile-header"><div id="profile-photo"></div><div><p class="eyebrow">PLAYER PROFILE</p><h2 id="profile-name"></h2><p id="profile-team"></p></div></div><button class="close-dialog" id="close-profile" aria-label="Close">×</button></div>
-    <p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
+    <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
   </dialog>
-  <script src="config.js?v=teams1"></script>
-  <script src="app.js?v=photos1"></script>
+  <script src="config.js?v=photos2"></script>
+  <script src="app.js?v=photos2"></script>
 </body>
 </html>

@@ -173,6 +173,7 @@ function renderTeamDetails(){
   const record=teamRecord(t),rows=teamRoster(t),sort=$("roster-sort").value;
   rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):b[sort]-a[sort]||a.player.localeCompare(b.player));
   $("roster-title").innerHTML=teamLabel(t.team_name);
+  $("team-upload-links").innerHTML=photoLink("team",t.team_id,"","Upload / change team photo")+photoLink("logo",t.team_id,"","Upload / change team logo");
   $("roster-record").textContent=record.record;$("roster-count").textContent=rows.length;$("roster-ppg").textContent=record.ppg.toFixed(1);
   $("roster-status").textContent=rosterError;
   $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
@@ -238,6 +239,7 @@ function openPlayer(name,team){
  const games=leagueData.games.filter(g=>normalized(g.status)==="final"&&(teamMatches(g.home_team,t)||teamMatches(g.away_team,t))).sort((a,b)=>number(a.week)-number(b.week)||String(a.date).localeCompare(String(b.date)));
  const played=new Set(stats.map(s=>s.game_id));const pts=stats.reduce((a,s)=>a+number(s.points),0),reb=stats.reduce((a,s)=>a+number(s.rebounds),0),gp=played.size;
  $("profile-name").textContent=name;$("profile-team").innerHTML=teamLabel(team);$("profile-photo").innerHTML=imageMarkup(roster?.photo_url,"player-photo",`${name} profile photo`)||'<span class="player-photo-placeholder" aria-hidden="true">👤</span>';
+ $("player-upload-links").innerHTML=roster?photoLink("player",t.team_id,roster.player_name,"Upload / change picture"):"";
  $("profile-summary").textContent=`GP ${gp} · PTS ${pts} · REB ${reb} · PPG ${gp?(pts/gp).toFixed(1):"0.0"} · RPG ${gp?(reb/gp).toFixed(1):"0.0"}`;
  $("profile-body").innerHTML=games.map(g=>{const home=teamMatches(g.home_team,t),own=home?g.home_score:g.away_score,opp=home?g.away_score:g.home_score,valid=String(own??"").trim()!==""&&String(opp??"").trim()!=="";const result=!valid?"—":number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T";const ss=stats.filter(s=>s.game_id===g.game_id);return `<tr><td>${safe(g.week)}</td><td>${safe(dateLabel(g.date))}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td class="result-${result}">${result}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.points),0):"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.rebounds),0):"—"}</td><td>${ss.length?"Played":"No stats / DNP"}</td></tr>`;}).join("")||'<tr><td colspan="8">No completed team games yet.</td></tr>';
  if($("game-dialog").open)$("game-dialog").close();$("player-dialog").showModal();
@@ -246,4 +248,6 @@ document.addEventListener("click",e=>{const b=e.target.closest(".player-link");i
 $("close-profile").addEventListener("click",()=>$("player-dialog").close());
 $("player-dialog").addEventListener("click",e=>{if(e.target===$("player-dialog"))$("player-dialog").close();});
 document.addEventListener("error",e=>{if(e.target instanceof HTMLImageElement)e.target.hidden=true;},true);
+function photoLink(kind,team,player,label){if(!config.photoManagerUrl)return "";const u=new URL(config.photoManagerUrl);u.search=new URLSearchParams({kind,team,player}).toString();return `<a class="photo-action" href="${safe(u.href)}" target="_blank" rel="noopener noreferrer">${safe(label)}</a>`;}
+if(config.photoManagerUrl){const u=new URL(config.photoManagerUrl);u.searchParams.set("mode","admin");$("photo-admin").href=u.href;}else $("photo-admin").hidden=true;
 init();
