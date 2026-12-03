@@ -38,9 +38,12 @@ async function getSheet(url, fallback){
 }
 function number(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function dateLabel(date){if(!date)return "Date TBD";const d=new Date(date+"T12:00:00");return Number.isNaN(d.getTime())?date:d.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
-function totals(){
+let statsPeriod="regular";
+function periodGames(period=statsPeriod){return leagueData.games.filter(g=>{const w=Number(g.week);return normalized(g.status)==="final"&&Number.isInteger(w)&&w>0&&(period==="all"||(period==="regular"?w<=9:w>9));});}
+function periodStats(period=statsPeriod){const ids=new Set(periodGames(period).map(g=>g.game_id));return leagueData.playerStats.filter(s=>ids.has(s.game_id));}
+function totals(period=statsPeriod){
   const map=new Map();
-  leagueData.playerStats.forEach(s=>{
+  periodStats(period).forEach(s=>{
     const key=(s.player_name||"").trim()+"||"+(s.team_name||"").trim();
     if(!s.player_name)return;
     if(!map.has(key))map.set(key,{player:s.player_name,team:s.team_name,games:new Set(),points:0,rebounds:0});
@@ -128,21 +131,22 @@ let selectedTeam = null;
 let rosterError = "";
 const normalized = v => String(v ?? "").trim().toLowerCase();
 function teamMatches(value,t){return !!normalized(value) && [t.team_id,t.team_name].some(v=>normalized(v)===normalized(value));}
-function teamRoster(t){
+function teamRoster(t,period=statsPeriod){
   const map=new Map();
   (leagueData.rosters||[]).filter(r=>teamMatches(r.team_id,t)&&r.player_name).forEach(r=>{
     map.set(normalized(r.player_name),{player:r.player_name,captain:["yes","true","1","y"].includes(normalized(r.captain)),games:new Set(),points:0,rebounds:0});
   });
-  leagueData.playerStats.filter(s=>teamMatches(s.team_name,t)&&s.player_name&&s.game_id).forEach(s=>{
+  leagueData.playerStats.filter(s=>teamMatches(s.team_name,t)&&s.player_name).forEach(s=>{const key=normalized(s.player_name);if(!map.has(key))map.set(key,{player:s.player_name,captain:false,games:new Set(),points:0,rebounds:0});});
+  periodStats(period).filter(s=>teamMatches(s.team_name,t)&&s.player_name&&s.game_id).forEach(s=>{
     const key=normalized(s.player_name);
     if(!map.has(key))map.set(key,{player:s.player_name,captain:false,games:new Set(),points:0,rebounds:0});
     const p=map.get(key);p.games.add(s.game_id);p.points+=number(s.points);p.rebounds+=number(s.rebounds);
   });
   return [...map.values()].map(p=>({...p,gp:p.games.size,ppg:p.games.size?p.points/p.games.size:0,rpg:p.games.size?p.rebounds/p.games.size:0}));
 }
-function teamRecord(t){
+function teamRecord(t,period="regular"){
   let wins=0,losses=0,ties=0,points=0,against=0,gp=0;
-  leagueData.games.filter(g=>normalized(g.status)==="final"&&String(g.home_score??"").trim()!==""&&String(g.away_score??"").trim()!=="").forEach(g=>{
+  periodGames(period).filter(g=>String(g.home_score??"").trim()!==""&&String(g.away_score??"").trim()!=="").forEach(g=>{
     const home=teamMatches(g.home_team,t);if(!home&&!teamMatches(g.away_team,t))return;
     const own=number(home?g.home_score:g.away_score),other=number(home?g.away_score:g.home_score);
     gp++;points+=own;against+=other;if(own>other)wins++;else if(own<other)losses++;else ties++;
@@ -161,7 +165,7 @@ function renderTeams(){
   if(!leagueData.teams.some(t=>t.team_id===selectedTeam))selectedTeam=leagueData.teams[0]?.team_id??null;
   $("teams-grid").innerHTML=leagueData.teams.map(t=>{
     const color=/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f28b36";
-    const roster=teamRoster(t),record=teamRecord(t);
+    const roster=teamRoster(t),record=teamRecord(t,statsPeriod);
     return `<button type="button" class="team-card roster-card" data-team="${safe(t.team_id)}" aria-pressed="${t.team_id===selectedTeam}" aria-controls="team-details">${teamPhoto(t)}<span class="roster-card-title"><span class="team-dot" style="background:${color}"></span>${teamLabel(t.team_name)}</span><span>${roster.length} players · ${record.record} record</span><span class="roster-preview">${roster.map(p=>safe(p.player)+(p.captain?" (C)":"")).join(" · ")||"Roster not entered yet"}</span><span class="roster-link">View season stats →</span></button>`;
   }).join("")||`<div class="empty-state">Add your six teams to the Teams tab.</div>`;
   document.querySelectorAll(".roster-card").forEach(btn=>btn.addEventListener("click",()=>{selectedTeam=btn.dataset.team;document.querySelectorAll(".roster-card").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));renderTeamDetails();const panel=$("team-details");if(panel&&!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});panel.focus({preventScroll:true});}}));
@@ -170,7 +174,7 @@ function renderTeams(){
 function renderTeamDetails(){
   const t=leagueData.teams.find(t=>t.team_id===selectedTeam), panel=$("team-details");
   panel.hidden=!t;if(!t)return;
-  const record=teamRecord(t),rows=teamRoster(t),sort=$("roster-sort").value;
+  const record=teamRecord(t,statsPeriod),rows=teamRoster(t),sort=$("roster-sort").value;
   rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):b[sort]-a[sort]||a.player.localeCompare(b.player));
   $("roster-title").innerHTML=teamLabel(t.team_name);
   $("team-upload-links").innerHTML=photoLink("team",t.team_id,"","Upload / change team photo")+photoLink("logo",t.team_id,"","Upload / change team logo");
@@ -181,7 +185,7 @@ function renderTeamDetails(){
 }
 function renderTeamSchedule(t){
   const games=leagueData.games.filter(g=>teamMatches(g.home_team,t)||teamMatches(g.away_team,t)).sort((a,b)=>number(a.week)-number(b.week)||String(a.date||"").localeCompare(String(b.date||"")));
-  const configuredWeeks = Number(config.seasonWeeks) || 11;
+  const configuredWeeks = Number(config.seasonWeeks) || 12;
   const weeks = [...new Set([...Array.from({length:configuredWeeks},(_,i)=>i+1), ...leagueData.games.map(g=>Number(g.week)).filter(w=>Number.isInteger(w)&&w>0)])].sort((a,b)=>a-b);
   const gameRow = g=>{
     const home=teamMatches(g.home_team,t), own=home?g.home_score:g.away_score, opp=home?g.away_score:g.home_score;
@@ -232,7 +236,7 @@ async function init(){
     try{leagueData.rosters=await getSheet(config.rostersCsvUrl,[]);}catch(err){rosterError="Could not load Rosters. Showing players from recorded stats only.";}
   }else{rosterError="Rosters CSV not configured. Showing players from recorded stats only.";}
   await refreshVolunteers();
-  const players=totals();renderSummary(players);renderSchedule();renderPlayers();renderLeaders();renderTeams();renderStandings();
+  const players=totals("all");renderSummary(players);renderSchedule();renderPlayers();renderLeaders();renderTeams();renderStandings();
 }
 document.querySelectorAll(".nav-button").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".nav-button").forEach(b=>b.classList.toggle("active",b===btn));
@@ -258,12 +262,12 @@ function profilePlayers(){const rows=totals();for(const t of leagueData.teams){f
 function openPlayer(name,team){
  const t=leagueData.teams.find(t=>teamMatches(team,t))||{team_name:team};
  const roster=(leagueData.rosters||[]).find(r=>teamMatches(r.team_id,t)&&normalized(r.player_name)===normalized(name));
- const stats=leagueData.playerStats.filter(s=>teamMatches(s.team_name,t)&&normalized(s.player_name)===normalized(name));
- const games=leagueData.games.filter(g=>normalized(g.status)==="final"&&(teamMatches(g.home_team,t)||teamMatches(g.away_team,t))).sort((a,b)=>number(a.week)-number(b.week)||String(a.date).localeCompare(String(b.date)));
+ const stats=periodStats().filter(s=>teamMatches(s.team_name,t)&&normalized(s.player_name)===normalized(name));
+ const games=periodGames().filter(g=>teamMatches(g.home_team,t)||teamMatches(g.away_team,t)).sort((a,b)=>number(a.week)-number(b.week)||String(a.date).localeCompare(String(b.date)));
  const played=new Set(stats.map(s=>s.game_id));const pts=stats.reduce((a,s)=>a+number(s.points),0),reb=stats.reduce((a,s)=>a+number(s.rebounds),0),gp=played.size;
  $("profile-name").textContent=name;$("profile-team").innerHTML=teamLabel(team);$("profile-photo").innerHTML=imageMarkup(roster?.photo_url,"player-photo",`${name} profile photo`)||'<span class="player-photo-placeholder" aria-hidden="true">👤</span>';
  $("player-upload-links").innerHTML=roster?photoLink("player",t.team_id,roster.player_name,"Upload / change picture"):"";
- $("profile-summary").textContent=`GP ${gp} · PTS ${pts} · REB ${reb} · PPG ${gp?(pts/gp).toFixed(1):"0.0"} · RPG ${gp?(reb/gp).toFixed(1):"0.0"}`;
+ $("profile-summary").textContent=`${({regular:"Regular season",playoffs:"Playoffs",all:"Combined"})[statsPeriod]} · GP ${gp} · PTS ${pts} · REB ${reb} · PPG ${gp?(pts/gp).toFixed(1):"0.0"} · RPG ${gp?(reb/gp).toFixed(1):"0.0"}`;
  $("profile-body").innerHTML=games.map(g=>{const home=teamMatches(g.home_team,t),own=home?g.home_score:g.away_score,opp=home?g.away_score:g.home_score,valid=String(own??"").trim()!==""&&String(opp??"").trim()!=="";const result=!valid?"—":number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T";const ss=stats.filter(s=>s.game_id===g.game_id);return `<tr><td>${safe(g.week)}</td><td>${safe(dateLabel(g.date))}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td class="result-${result}">${result}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.points),0):"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.rebounds),0):"—"}</td><td>${ss.length?"Played":"No stats / DNP"}</td></tr>`;}).join("")||'<tr><td colspan="8">No completed team games yet.</td></tr>';
  if($("game-dialog").open)$("game-dialog").close();$("player-dialog").showModal();
 }
@@ -273,4 +277,5 @@ $("player-dialog").addEventListener("click",e=>{if(e.target===$("player-dialog")
 document.addEventListener("error",e=>{if(e.target instanceof HTMLImageElement)e.target.hidden=true;},true);
 function photoLink(kind,team,player,label){if(!config.photoManagerUrl)return "";const u=new URL(config.photoManagerUrl);u.search=new URLSearchParams({kind,team,player}).toString();return `<a class="photo-action" href="${safe(u.href)}" target="_blank" rel="noopener noreferrer">${safe(label)}</a>`;}
 if(config.photoManagerUrl){const u=new URL(config.photoManagerUrl);u.searchParams.set("mode","admin");$("photo-admin").href=u.href;}else $("photo-admin").hidden=true;
+document.querySelectorAll(".stats-period").forEach(el=>el.addEventListener("change",()=>{statsPeriod=el.value;document.querySelectorAll(".stats-period").forEach(x=>x.value=statsPeriod);renderPlayers();renderLeaders();renderTeams();}));
 init();

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>League Central | Basketball League</title>
-  <link rel="stylesheet" href="styles.css?v=teamschedule1">
+  <link rel="stylesheet" href="styles.css?v=playoffstats1">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
   </style>
@@ -64,7 +64,7 @@
     </section>
 
     <section class="view" id="view-players">
-      <div class="section-heading"><div><p class="eyebrow">SEASON TOTALS</p><h2>Player statistics</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">SEASON TOTALS</p><h2>Player statistics</h2></div></div><div class="table-tools"><label class="select-wrap">Statistics <select class="stats-period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label></div>
       <div class="table-tools">
         <input id="player-search" type="search" placeholder="Search player or team…" aria-label="Search players">
         <select id="player-sort" aria-label="Sort players">
@@ -79,7 +79,7 @@
     </section>
 
     <section class="view" id="view-leaders">
-      <div class="section-heading"><div><p class="eyebrow">WHO'S SETTING THE PACE?</p><h2>Stat leaders</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">WHO'S SETTING THE PACE?</p><h2>Stat leaders</h2></div></div><div class="table-tools"><label class="select-wrap">Statistics <select class="stats-period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label></div>
       <div class="leader-grid">
         <article class="leader-panel"><div class="panel-title"><span class="panel-icon">🔥</span><div><h3>Scoring leaders</h3><p>Most total points</p></div></div><div id="points-leaders"></div></article>
         <article class="leader-panel"><div class="panel-title"><span class="panel-icon">💪</span><div><h3>Rebounding leaders</h3><p>Most total rebounds</p></div></div><div id="rebound-leaders"></div></article>
@@ -89,7 +89,7 @@
     </section>
 
     <section class="view" id="view-teams">
-      <div class="section-heading"><div><p class="eyebrow">SIX TEAMS. ONE LEAGUE.</p><h2>Teams</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">SIX TEAMS. ONE LEAGUE.</p><h2>Teams</h2></div></div><div class="table-tools"><label class="select-wrap">Statistics <select class="stats-period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label></div>
       <div id="teams-grid" class="teams-grid"></div>
       <section id="team-details" class="team-details" tabindex="-1" hidden>
         <div class="section-heading"><div><p class="eyebrow">ROSTER &amp; SEASON STATISTICS</p><h2 id="roster-title"></h2></div></div>
@@ -120,7 +120,7 @@
     <div class="dialog-top"><div class="profile-header"><div id="profile-photo"></div><div><p class="eyebrow">PLAYER PROFILE</p><h2 id="profile-name"></h2><p id="profile-team"></p></div></div><button class="close-dialog" id="close-profile" aria-label="Close">×</button></div>
     <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
   </dialog>
-  <script src="config.js?v=photos2"></script>
-  <script src="app.js?v=teambyes2"></script>
+  <script src="config.js?v=season12"></script>
+  <script src="app.js?v=season12"></script>
 </body>
 </html>

@@ -58,3 +58,7 @@ footer{max-width:1120px;margin:auto;padding:20px 24px 32px;border-top:1px solid 
 .player-with-photo{display:inline-flex;align-items:center;gap:10px}.list-avatar{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:50%;overflow:hidden;background:#e6eaf0;color:#8793a2}.list-avatar svg{width:80%;height:80%}.list-avatar-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e6eaf0}@media(max-width:680px){.list-avatar{width:40px;height:40px;flex-basis:40px}}
 
 .team-season-schedule{margin-top:32px}.team-season-schedule th:not(:first-child){text-align:left}.team-season-schedule td{vertical-align:middle}
+
+/* Larger logos only on team cards and selected team heading. */
+#teams-grid .team-logo,#roster-title .team-logo{width:80px;height:80px;flex:0 0 80px;object-fit:contain}
+@media(max-width:680px){#teams-grid .team-logo,#roster-title .team-logo{width:60px;height:60px;flex-basis:60px}}

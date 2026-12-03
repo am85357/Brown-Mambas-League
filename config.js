@@ -1,7 +1,7 @@
 window.LEAGUE_CONFIG = {
   leagueName: "BROWN MAMBAS TUESDAY NIGHT LEAGUE",
-  seasonLabel: "11-WEEK SEASON",
-  seasonWeeks: 11,
+  seasonLabel: "12-WEEK SEASON",
+  seasonWeeks: 12,
 
   teamsCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQqm-Q2fyrKIB2PEYMRP3MS3vF_J-UTKQY0xc_IxTPl0WoK966I5L4QO9vyH9u0b8J--rUx9F3GT5l3/pub?gid=1515620098&single=true&output=csv",
 
