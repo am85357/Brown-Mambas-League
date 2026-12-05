@@ -78,3 +78,8 @@ body:has(dialog[open]){overflow:hidden;}
 #game-dialog .boxscore-columns > div{min-width:0;}
 #game-dialog .table-wrap{max-width:100%;overflow-x:auto;}
 @media(max-width:680px){#game-dialog[open]{padding:14px;width:calc(100% - 16px);}#game-dialog > .boxscore-columns{grid-template-columns:minmax(0,1fr);}#game-dialog .dialog-score{padding:10px;margin:10px 0;} }
+
+.box-team-link{font:inherit;color:inherit;background:none;border:0;padding:3px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;max-width:100%;}
+.box-team-link:focus-visible,.back-to-box:focus-visible{outline:2px solid #d97706;outline-offset:3px;}
+.back-to-box{font:inherit;font-weight:700;color:var(--navy);background:#eff3f6;border:0;border-radius:8px;padding:8px 12px;margin-bottom:8px;cursor:pointer;}
+.back-to-box[hidden]{display:none;}

@@ -211,14 +211,37 @@ function renderTeamSchedule(t){
     return `<tr><td>${w}</td><td>—</td><td>—</td><td><strong>Bye</strong></td><td>—</td><td>—</td><td>—</td></tr>`;
   }).join("")+games.filter(g=>!weeks.includes(Number(g.week))).map(gameRow).join("");
 }
+let boxReturn=null;
+function boxTeamLink(name,jersey){
+  const t=leagueData.teams.find(t=>teamMatches(name,t));
+  return t?`<button type="button" class="box-team-link" data-box-team="${safe(t.team_id)}" aria-label="View ${safe(t.team_name)} team profile">${teamLabel(name,jersey)}</button>`:teamLabel(name,jersey);
+}
+function openTeamFromBox(button){
+  const game=$("game-dialog"), panel=$("team-details");
+  if(!game.open)return;
+  const areas=[game.querySelector(".boxscore-columns"),...game.querySelectorAll(".table-wrap")];
+  boxReturn={button,areas:areas.map(el=>({el,top:el.scrollTop,left:el.scrollLeft}))};
+  selectedTeam=button.dataset.boxTeam;renderTeamDetails();
+  $("back-to-box").hidden=false;game.close();panel.showModal();panel.scrollTop=0;
+}
+function returnToBox(){
+  if(!boxReturn)return;
+  const saved=boxReturn;boxReturn=null;$("back-to-box").hidden=true;
+  $("team-details").close();$("game-dialog").showModal();
+  saved.button.focus({preventScroll:true});
+  saved.areas.forEach(({el,top,left})=>{el.scrollTop=top;el.scrollLeft=left;});
+}
+$("back-to-box").addEventListener("click",returnToBox);
+$("game-dialog").addEventListener("click",e=>{const b=e.target.closest(".box-team-link");if(b)openTeamFromBox(b);});
+$("team-details").addEventListener("cancel",e=>{if(boxReturn){e.preventDefault();returnToBox();}});
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
   const stats=leagueData.playerStats.filter(s=>s.game_id===id);
   $("dialog-week").textContent=`WEEK ${g.week||"—"} • ${dateLabel(g.date)}`;
   $("dialog-title").textContent="Game box score";
-  $("home-team-heading").innerHTML=teamLabel(g.home_team,"White");$("away-team-heading").innerHTML=teamLabel(g.away_team,"Black");
+  $("home-team-heading").innerHTML=boxTeamLink(g.home_team,"White");$("away-team-heading").innerHTML=boxTeamLink(g.away_team,"Black");
   const final=(g.status||"").toLowerCase()==="final";
-  $("dialog-score").innerHTML=`<div class="score-side"><span>${teamLabel(g.home_team,"White")}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${teamLabel(g.away_team,"Black")}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
+  $("dialog-score").innerHTML=`<div class="score-side"><span>${boxTeamLink(g.home_team,"White")}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${boxTeamLink(g.away_team,"Black")}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
   const side=(team)=>{const t=leagueData.teams.find(t=>teamMatches(team,t));const rows=stats.filter(s=>t?teamMatches(s.team_name,t):normalized(s.team_name)===normalized(team));return rows.length?rows.map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td>${shotCells(shotSummary([s]))}</tr>`).join('')+`<tr><td><strong>Team total</strong></td><td>${rows.reduce((a,s)=>a+number(s.points),0)}</td><td>${rows.reduce((a,s)=>a+number(s.rebounds),0)}</td>${shotCells(shotSummary(rows))}</tr>`:`<tr><td colspan="9">No player stats entered</td></tr>`;};
   $("home-stats").innerHTML=side(g.home_team);$("away-stats").innerHTML=side(g.away_team);
   $("game-dialog").showModal();
@@ -261,7 +284,7 @@ $("close-dialog").addEventListener("click",()=>$("game-dialog").close());
 $("game-dialog").addEventListener("click",e=>{if(e.target===$("game-dialog"))$("game-dialog").close()});
 $("close-team").addEventListener("click",() => $("team-details").close());
 $("team-details").addEventListener("click",e=>{if(e.target===$("team-details")){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
-$("team-details").addEventListener("close",()=>{if(!$("team-details").open)Array.from(document.querySelectorAll(".roster-card")).find(b=>b.dataset.team===selectedTeam)?.focus({preventScroll:true});});
+$("team-details").addEventListener("close",()=>{if(!$("team-details").open){boxReturn=null;$("back-to-box").hidden=true;}if(!$("team-details").open&&!$("game-dialog").open)Array.from(document.querySelectorAll(".roster-card")).find(b=>b.dataset.team===selectedTeam)?.focus({preventScroll:true});});
 $("roster-sort").addEventListener("change",renderTeamDetails);
 function imageUrl(value){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
 function imageMarkup(url,cls,alt){const src=imageUrl(url);return src?`<img class="${cls}" src="${safe(src)}" alt="${safe(alt)}" loading="lazy" referrerpolicy="no-referrer">`:"";}
