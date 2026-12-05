@@ -69,3 +69,12 @@ dialog.team-details{margin:auto;width:min(1180px,calc(100% - 28px));max-height:9
 .team-dialog-top .close-dialog{flex-shrink:0;}
 body:has(dialog[open]){overflow:hidden;}
 @media(max-width:680px){dialog.team-details{padding:14px;width:calc(100% - 16px);}.team-dialog-top{top:-14px;}.team-details .table-wrap{max-width:100%;}}
+
+/* Box score: fixed scoreboard, independently scrolling statistics */
+#game-dialog[open]{display:flex;flex-direction:column;margin:auto;box-sizing:border-box;width:min(1100px,calc(100% - 28px));max-height:90vh;max-height:90dvh;overflow:hidden;}
+#game-dialog > .dialog-top,#game-dialog > .dialog-score{flex:0 0 auto;}
+#game-dialog .close-dialog{flex-shrink:0;}
+#game-dialog > .boxscore-columns{flex:1 1 auto;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;}
+#game-dialog .boxscore-columns > div{min-width:0;}
+#game-dialog .table-wrap{max-width:100%;overflow-x:auto;}
+@media(max-width:680px){#game-dialog[open]{padding:14px;width:calc(100% - 16px);}#game-dialog > .boxscore-columns{grid-template-columns:minmax(0,1fr);}#game-dialog .dialog-score{padding:10px;margin:10px 0;} }

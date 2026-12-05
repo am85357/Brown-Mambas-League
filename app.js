@@ -222,6 +222,7 @@ function openGame(id){
   const side=(team)=>{const t=leagueData.teams.find(t=>teamMatches(team,t));const rows=stats.filter(s=>t?teamMatches(s.team_name,t):normalized(s.team_name)===normalized(team));return rows.length?rows.map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td>${shotCells(shotSummary([s]))}</tr>`).join('')+`<tr><td><strong>Team total</strong></td><td>${rows.reduce((a,s)=>a+number(s.points),0)}</td><td>${rows.reduce((a,s)=>a+number(s.rebounds),0)}</td>${shotCells(shotSummary(rows))}</tr>`:`<tr><td colspan="9">No player stats entered</td></tr>`;};
   $("home-stats").innerHTML=side(g.home_team);$("away-stats").innerHTML=side(g.away_team);
   $("game-dialog").showModal();
+  $("game-dialog").querySelector(".boxscore-columns").scrollTop=0;
 }
 async function init(){
   $("league-name").textContent=config.leagueName||"LEAGUE CENTRAL";
