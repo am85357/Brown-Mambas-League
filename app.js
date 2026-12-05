@@ -38,6 +38,15 @@ async function getSheet(url, fallback){
 }
 function number(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function dateLabel(date){if(!date)return "Date TBD";const d=new Date(date+"T12:00:00");return Number.isNaN(d.getTime())?date:d.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
+const shotKeys=['3pa','3pm','ftm','fta'];
+function addShots(p,s){for(const [attempt,made] of [['3pa','3pm'],['fta','ftm']]){const x=s[attempt],y=s[made];if(x==null||y==null||String(x).trim()===''||String(y).trim()==='')continue;const A=Number(x),M=Number(y);if(!Number.isSafeInteger(A)||!Number.isSafeInteger(M)||M<0||A<M)continue;p[attempt]=(p[attempt]??0)+A;p[made]=(p[made]??0)+M;}return p;}
+function shotSummary(rows){return rows.reduce(addShots,{});}
+function shotPct(p,a,m){return p[a]>0?100*p[m]/p[a]:null;}
+function shotValues(p){return [p['3pa'],p['3pm'],shotPct(p,'3pa','3pm'),p.ftm,p.fta,shotPct(p,'fta','ftm')].map((v,i)=>v==null?'—':i===2||i===5?v.toFixed(1)+'%':v);}
+function shotCells(p){return shotValues(p).map(v=>`<td class="num">${v}</td>`).join('');}
+function shotSort(p,k){return k==='3pct'?shotPct(p,'3pa','3pm')??-1:k==='ftpct'?shotPct(p,'fta','ftm')??-1:p[k]??-1;}
+function shotMin(){return ({regular:10,playoffs:3,all:13})[statsPeriod];}
+
 let statsPeriod="regular";
 function periodGames(period=statsPeriod){return leagueData.games.filter(g=>{const w=Number(g.week);return normalized(g.status)==="final"&&Number.isInteger(w)&&w>0&&(period==="all"||(period==="regular"?w<=9:w>9));});}
 function periodStats(period=statsPeriod){const ids=new Set(periodGames(period).map(g=>g.game_id));return leagueData.playerStats.filter(s=>ids.has(s.game_id));}
@@ -47,7 +56,7 @@ function totals(period=statsPeriod){
     const key=(s.player_name||"").trim()+"||"+(s.team_name||"").trim();
     if(!s.player_name)return;
     if(!map.has(key))map.set(key,{player:s.player_name,team:s.team_name,games:new Set(),points:0,rebounds:0});
-    const p=map.get(key);p.games.add(s.game_id);p.points+=number(s.points);p.rebounds+=number(s.rebounds);
+    const p=map.get(key);p.games.add(s.game_id);p.points+=number(s.points);p.rebounds+=number(s.rebounds);addShots(p,s);
   });
   return [...map.values()].map(p=>({...p,gp:p.games.size,ppg:p.games.size?p.points/p.games.size:0,rpg:p.games.size?p.rebounds/p.games.size:0}));
 }
@@ -113,18 +122,19 @@ function renderSchedule(){
 function renderPlayers(){
   const q=$("player-search").value.toLowerCase(), sort=$("player-sort").value;
   const rows=profilePlayers().filter(p=>(p.player+" "+p.team).toLowerCase().includes(q));
-  const key={points:"points",rebounds:"rebounds",ppg:"ppg",rpg:"rpg",name:"player"}[sort];
-  rows.sort((a,b)=>sort==="name"?a.player.localeCompare(b.player):b[key]-a[key]);
-  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${playerLink(p.player,p.team,true)}</td><td>${teamLabel(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join(""):`<tr><td colspan="7">No player statistics yet.</td></tr>`;
+  const key={points:"points",rebounds:"rebounds",ppg:"ppg",rpg:"rpg",name:"player"}[sort]||sort;
+  rows.sort((a,b)=>sort==="name"?a.player.localeCompare(b.player):shotSort(b,key)-shotSort(a,key));
+  $("players-body").innerHTML=rows.length?rows.map(p=>`<tr><td>${playerLink(p.player,p.team,true)}</td><td>${teamLabel(p.team)}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td>${shotCells(p)}</tr>`).join(""):`<tr><td colspan="13">No player statistics yet.</td></tr>`;
 }
 function leaderRows(list,valueKey,suffix){
-  return list.slice(0,10).map((p,i)=>`<div class="leader-row"><span class="leader-rank">${String(i+1).padStart(2,"0")}</span><div><div class="leader-name">${playerLink(p.player,p.team)}</div><div class="leader-team">${teamLabel(p.team)}</div></div><div class="leader-value">${valueKey==="ppg"||valueKey==="rpg"?p[valueKey].toFixed(1):p[valueKey]}<small style="font:600 9px Inter;color:#8391a0"> ${suffix}</small></div></div>`).join("")||`<div class="empty-state">Leaders will appear after stats are entered.</div>`;
+  return list.slice(0,10).map((p,i)=>`<div class="leader-row"><span class="leader-rank">${String(i+1).padStart(2,"0")}</span><div><div class="leader-name">${playerLink(p.player,p.team)}</div><div class="leader-team">${teamLabel(p.team)}</div></div><div class="leader-value">${valueKey==="ppg"||valueKey==="rpg"||valueKey.endsWith("pct")?p[valueKey].toFixed(1):p[valueKey]}<small style="font:600 9px Inter;color:#8391a0"> ${suffix}</small></div></div>`).join("")||`<div class="empty-state">Leaders will appear after stats are entered.</div>`;
 }
 function renderLeaders(){
   const p=totals();
   $("points-leaders").innerHTML=leaderRows([...p].sort((a,b)=>b.points-a.points),"points","PTS");
   $("rebound-leaders").innerHTML=leaderRows([...p].sort((a,b)=>b.rebounds-a.rebounds),"rebounds","REB");
   $("ppg-leaders").innerHTML=leaderRows([...p].filter(x=>x.gp>0).sort((a,b)=>b.ppg-a.ppg),"ppg","PPG");
+  for(const [id,k,attempt,made] of [['three-made','3pm','3pa','3pm'],['free-made','ftm','fta','ftm'],['three-pct','3pct','3pa','3pm'],['free-pct','ftpct','fta','ftm']]){const pct=k.endsWith('pct');const list=p.filter(x=>pct?x[attempt]>=shotMin():x[made]!=null).map(x=>({...x,[k]:pct?shotPct(x,attempt,made):x[made]})).sort((a,b)=>b[k]-a[k]);$(id+'-leaders').innerHTML=leaderRows(list,k,pct?'%':k.toUpperCase());if(pct)$(id+'-minimum').textContent='Minimum '+shotMin()+' attempts';}
   $("rpg-leaders").innerHTML=leaderRows([...p].filter(x=>x.gp>0).sort((a,b)=>b.rpg-a.rpg),"rpg","RPG");
 }
 let selectedTeam = null;
@@ -140,7 +150,7 @@ function teamRoster(t,period=statsPeriod){
   periodStats(period).filter(s=>teamMatches(s.team_name,t)&&s.player_name&&s.game_id).forEach(s=>{
     const key=normalized(s.player_name);
     if(!map.has(key))map.set(key,{player:s.player_name,captain:false,games:new Set(),points:0,rebounds:0});
-    const p=map.get(key);p.games.add(s.game_id);p.points+=number(s.points);p.rebounds+=number(s.rebounds);
+    const p=map.get(key);p.games.add(s.game_id);p.points+=number(s.points);p.rebounds+=number(s.rebounds);addShots(p,s);
   });
   return [...map.values()].map(p=>({...p,gp:p.games.size,ppg:p.games.size?p.points/p.games.size:0,rpg:p.games.size?p.rebounds/p.games.size:0}));
 }
@@ -175,12 +185,13 @@ function renderTeamDetails(){
   const t=leagueData.teams.find(t=>t.team_id===selectedTeam), panel=$("team-details");
   panel.hidden=!t;if(!t)return;
   const record=teamRecord(t,statsPeriod),rows=teamRoster(t),sort=$("roster-sort").value;
-  rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):b[sort]-a[sort]||a.player.localeCompare(b.player));
+  rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):shotSort(b,sort)-shotSort(a,sort)||a.player.localeCompare(b.player));
   $("roster-title").innerHTML=teamLabel(t.team_name);
   $("team-upload-links").innerHTML=photoLink("team",t.team_id,"","Upload / change team photo")+photoLink("logo",t.team_id,"","Upload / change team logo");
   $("roster-record").textContent=record.record;$("roster-count").textContent=rows.length;$("roster-ppg").textContent=record.ppg.toFixed(1);
   $("roster-status").textContent=rosterError;
-  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name,true)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td></tr>`).join("")||'<tr><td colspan="6">No roster entries yet.</td></tr>';
+  $("roster-body").innerHTML=rows.map(p=>`<tr><td>${playerLink(p.player,t.team_name,true)} ${p.captain?'<span class="captain-tag">Captain</span>':""}</td><td class="num">${p.gp}</td><td class="num">${p.points}</td><td class="num">${p.rebounds}</td><td class="num">${p.ppg.toFixed(1)}</td><td class="num">${p.rpg.toFixed(1)}</td>${shotCells(p)}</tr>`).join("")||'<tr><td colspan="12">No roster entries yet.</td></tr>';
+  $("team-shooting").textContent="Team shooting: "+shotValues(shotSummary(rows)).map((v,i)=>["3PA","3PM","3P%","FTM","FTA","FT%"][i]+" "+v).join(" · ");
   renderTeamSchedule(t);
 }
 function renderTeamSchedule(t){
@@ -208,7 +219,7 @@ function openGame(id){
   $("home-team-heading").innerHTML=teamLabel(g.home_team,"White");$("away-team-heading").innerHTML=teamLabel(g.away_team,"Black");
   const final=(g.status||"").toLowerCase()==="final";
   $("dialog-score").innerHTML=`<div class="score-side"><span>${teamLabel(g.home_team,"White")}</span><strong>${final?number(g.home_score):"—"}</strong></div><div class="score-divider">FINAL SCORE</div><div class="score-side"><span>${teamLabel(g.away_team,"Black")}</span><strong>${final?number(g.away_score):"—"}</strong></div>`;
-  const side=(team)=>stats.filter(s=>{const t=leagueData.teams.find(t=>teamMatches(team,t));return t?teamMatches(s.team_name,t):normalized(s.team_name)===normalized(team);}).map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td></tr>`).join("")||`<tr><td colspan="3">No player stats entered</td></tr>`;
+  const side=(team)=>{const t=leagueData.teams.find(t=>teamMatches(team,t));const rows=stats.filter(s=>t?teamMatches(s.team_name,t):normalized(s.team_name)===normalized(team));return rows.length?rows.map(s=>`<tr><td>${playerLink(s.player_name,s.team_name)}</td><td class="num">${number(s.points)}</td><td class="num">${number(s.rebounds)}</td>${shotCells(shotSummary([s]))}</tr>`).join('')+`<tr><td><strong>Team total</strong></td><td>${rows.reduce((a,s)=>a+number(s.points),0)}</td><td>${rows.reduce((a,s)=>a+number(s.rebounds),0)}</td>${shotCells(shotSummary(rows))}</tr>`:`<tr><td colspan="9">No player stats entered</td></tr>`;};
   $("home-stats").innerHTML=side(g.home_team);$("away-stats").innerHTML=side(g.away_team);
   $("game-dialog").showModal();
 }
@@ -268,7 +279,8 @@ function openPlayer(name,team){
  $("profile-name").textContent=name;$("profile-team").innerHTML=teamLabel(team);$("profile-photo").innerHTML=imageMarkup(roster?.photo_url,"player-photo",`${name} profile photo`)||'<span class="player-photo-placeholder" aria-hidden="true">👤</span>';
  $("player-upload-links").innerHTML=roster?photoLink("player",t.team_id,roster.player_name,"Upload / change picture"):"";
  $("profile-summary").textContent=`${({regular:"Regular season",playoffs:"Playoffs",all:"Combined"})[statsPeriod]} · GP ${gp} · PTS ${pts} · REB ${reb} · PPG ${gp?(pts/gp).toFixed(1):"0.0"} · RPG ${gp?(reb/gp).toFixed(1):"0.0"}`;
- $("profile-body").innerHTML=games.map(g=>{const home=teamMatches(g.home_team,t),own=home?g.home_score:g.away_score,opp=home?g.away_score:g.home_score,valid=String(own??"").trim()!==""&&String(opp??"").trim()!=="";const result=!valid?"—":number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T";const ss=stats.filter(s=>s.game_id===g.game_id);return `<tr><td>${safe(g.week)}</td><td>${safe(dateLabel(g.date))}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td class="result-${result}">${result}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.points),0):"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.rebounds),0):"—"}</td><td>${ss.length?"Played":"No stats / DNP"}</td></tr>`;}).join("")||'<tr><td colspan="8">No completed team games yet.</td></tr>';
+ $("profile-summary").textContent+=" · "+shotValues(shotSummary(stats)).map((v,i)=>["3PA","3PM","3P%","FTM","FTA","FT%"][i]+" "+v).join(" · ");
+ $("profile-body").innerHTML=games.map(g=>{const home=teamMatches(g.home_team,t),own=home?g.home_score:g.away_score,opp=home?g.away_score:g.home_score,valid=String(own??"").trim()!==""&&String(opp??"").trim()!=="";const result=!valid?"—":number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T";const ss=stats.filter(s=>s.game_id===g.game_id);return `<tr><td>${safe(g.week)}</td><td>${safe(dateLabel(g.date))}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td class="result-${result}">${result}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.points),0):"—"}</td><td>${ss.length?ss.reduce((a,s)=>a+number(s.rebounds),0):"—"}</td>${shotCells(shotSummary(ss))}<td>${ss.length?"Played":"No stats / DNP"}</td></tr>`;}).join("")||'<tr><td colspan="14">No completed team games yet.</td></tr>';
  if($("game-dialog").open)$("game-dialog").close();$("player-dialog").showModal();
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".player-link");if(b)openPlayer(b.dataset.player,b.dataset.playerTeam);});

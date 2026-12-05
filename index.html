@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>League Central | Basketball League</title>
-  <link rel="stylesheet" href="styles.css?v=playoffstats1">
+  <link rel="stylesheet" href="styles.css?v=shooting1">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
   </style>
@@ -73,9 +73,9 @@
           <option value="ppg">Sort: Points per game</option>
           <option value="rpg">Sort: Rebounds per game</option>
           <option value="name">Sort: Player name</option>
-        </select>
+        <option value="3pa">3PA</option><option value="3pm">3PM</option><option value="3pct">3P%</option><option value="ftm">FTM</option><option value="fta">FTA</option><option value="ftpct">FT%</option></select>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>TEAM</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th></tr></thead><tbody id="players-body"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>TEAM</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th></tr></thead><tbody id="players-body"></tbody></table></div>
     </section>
 
     <section class="view" id="view-leaders">
@@ -84,7 +84,7 @@
         <article class="leader-panel"><div class="panel-title"><span class="panel-icon">🔥</span><div><h3>Scoring leaders</h3><p>Most total points</p></div></div><div id="points-leaders"></div></article>
         <article class="leader-panel"><div class="panel-title"><span class="panel-icon">💪</span><div><h3>Rebounding leaders</h3><p>Most total rebounds</p></div></div><div id="rebound-leaders"></div></article>
         <article class="leader-panel"><div class="panel-title"><span class="panel-icon">🏀</span><div><h3>Points per game</h3><p>Highest scoring average</p></div></div><div id="ppg-leaders"></div></article>
-        <article class="leader-panel"><div class="panel-title"><span class="panel-icon">📊</span><div><h3>Rebounds per game</h3><p>Highest rebounding average</p></div></div><div id="rpg-leaders"></div></article>
+        <article class="leader-panel"><div class="panel-title"><span class="panel-icon">📊</span><div><h3>Rebounds per game</h3><p>Highest rebounding average</p></div></div><div id="rpg-leaders"></div></article><article class="leader-panel"><div class="panel-title"><div><h3>Free-throw percentage</h3><p id="free-pct-minimum"></p></div></div><div id="free-pct-leaders"></div></article><article class="leader-panel"><div class="panel-title"><div><h3>Free throws made</h3><p id="free-made-minimum"></p></div></div><div id="free-made-leaders"></div></article><article class="leader-panel"><div class="panel-title"><div><h3>Three-point percentage</h3><p id="three-pct-minimum"></p></div></div><div id="three-pct-leaders"></div></article><article class="leader-panel"><div class="panel-title"><div><h3>Three-pointers made</h3><p id="three-made-minimum"></p></div></div><div id="three-made-leaders"></div></article>
       </div>
     </section>
 
@@ -95,8 +95,8 @@
         <div class="section-heading"><div><p class="eyebrow">ROSTER &amp; SEASON STATISTICS</p><h2 id="roster-title"></h2></div></div>
         <div class="summary-grid"><article class="summary-card"><span class="summary-label">RECORD</span><strong id="roster-record"></strong></article><article class="summary-card"><span class="summary-label">PLAYERS</span><strong id="roster-count"></strong></article><article class="summary-card"><span class="summary-label">TEAM PPG</span><strong id="roster-ppg"></strong></article></div>
         <div id="team-upload-links" class="photo-actions"></div><p id="roster-status" class="data-status error" role="status"></p>
-        <div class="table-tools"><label class="select-wrap">Statistics Period <select class="stats-period" aria-label="Team statistics period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label><label class="select-wrap">Sort players <select id="roster-sort"><option value="name">Captain / name</option><option value="gp">Games played</option><option value="points">Total points</option><option value="rebounds">Total rebounds</option><option value="ppg">Points per game</option><option value="rpg">Rebounds per game</option></select></label></div>
-        <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th></tr></thead><tbody id="roster-body"></tbody></table></div>
+        <p id="team-shooting"></p><div class="table-tools"><label class="select-wrap">Statistics Period <select class="stats-period" aria-label="Team statistics period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label><label class="select-wrap">Sort players <select id="roster-sort"><option value="name">Captain / name</option><option value="gp">Games played</option><option value="points">Total points</option><option value="rebounds">Total rebounds</option><option value="ppg">Points per game</option><option value="rpg">Rebounds per game</option><option value="3pa">3PA</option><option value="3pm">3PM</option><option value="3pct">3P%</option><option value="ftm">FTM</option><option value="fta">FTA</option><option value="ftpct">FT%</option></select></label></div>
+        <div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>GP</th><th>PTS</th><th>REB</th><th>PPG</th><th>RPG</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th></tr></thead><tbody id="roster-body"></tbody></table></div>
         <section class="team-season-schedule" aria-labelledby="team-schedule-title">
           <div class="section-heading"><h2 id="team-schedule-title">Full season schedule</h2></div>
           <div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>TIME</th><th>OPPONENT</th><th>JERSEY</th><th>RESULT</th><th>SCORE</th></tr></thead><tbody id="team-schedule-body"></tbody></table></div>
@@ -111,16 +111,16 @@
     <div class="dialog-top"><div><p class="eyebrow" id="dialog-week">WEEK</p><h2 id="dialog-title">Game box score</h2></div><button class="close-dialog" id="close-dialog" aria-label="Close">×</button></div>
     <div id="dialog-score" class="dialog-score"></div>
     <div class="boxscore-columns">
-      <div><h3 id="home-team-heading">Home team</h3><div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>PTS</th><th>REB</th></tr></thead><tbody id="home-stats"></tbody></table></div></div>
-      <div><h3 id="away-team-heading">Away team</h3><div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>PTS</th><th>REB</th></tr></thead><tbody id="away-stats"></tbody></table></div></div>
+      <div><h3 id="home-team-heading">Home team</h3><div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>PTS</th><th>REB</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th></tr></thead><tbody id="home-stats"></tbody></table></div></div>
+      <div><h3 id="away-team-heading">Away team</h3><div class="table-wrap"><table><thead><tr><th>PLAYER</th><th>PTS</th><th>REB</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th></tr></thead><tbody id="away-stats"></tbody></table></div></div>
     </div>
   </dialog>
 
   <dialog id="player-dialog" class="game-dialog" aria-labelledby="profile-name">
     <div class="dialog-top"><div class="profile-header"><div id="profile-photo"></div><div><p class="eyebrow">PLAYER PROFILE</p><h2 id="profile-name"></h2><p id="profile-team"></p></div></div><button class="close-dialog" id="close-profile" aria-label="Close">×</button></div>
-    <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
+    <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
   </dialog>
   <script src="config.js?v=season12"></script>
-  <script src="app.js?v=season12"></script>
+  <script src="app.js?v=shooting1"></script>
 </body>
 </html>
