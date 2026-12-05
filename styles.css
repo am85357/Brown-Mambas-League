@@ -62,3 +62,10 @@ footer{max-width:1120px;margin:auto;padding:20px 24px 32px;border-top:1px solid 
 /* Larger logos only on team cards and selected team heading. */
 #teams-grid .team-logo,#roster-title .team-logo{width:80px;height:80px;flex:0 0 80px;object-fit:contain}
 @media(max-width:680px){#teams-grid .team-logo,#roster-title .team-logo{width:60px;height:60px;flex-basis:60px}}
+
+/* Team roster modal */
+dialog.team-details{margin:auto;width:min(1180px,calc(100% - 28px));max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;color:var(--navy);background:white;}
+.team-dialog-top{position:sticky;top:-24px;background:white;z-index:3;padding:12px 0;margin-bottom:12px;gap:12px;}
+.team-dialog-top .close-dialog{flex-shrink:0;}
+body:has(dialog[open]){overflow:hidden;}
+@media(max-width:680px){dialog.team-details{padding:14px;width:calc(100% - 16px);}.team-dialog-top{top:-14px;}.team-details .table-wrap{max-width:100%;}}

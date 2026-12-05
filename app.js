@@ -176,14 +176,14 @@ function renderTeams(){
   $("teams-grid").innerHTML=leagueData.teams.map(t=>{
     const color=/^#[0-9a-f]{6}$/i.test(t.color||"")?t.color:"#f28b36";
     const roster=teamRoster(t),record=teamRecord(t,statsPeriod);
-    return `<button type="button" class="team-card roster-card" data-team="${safe(t.team_id)}" aria-pressed="${t.team_id===selectedTeam}" aria-controls="team-details">${teamPhoto(t)}<span class="roster-card-title"><span class="team-dot" style="background:${color}"></span>${teamLabel(t.team_name)}</span><span>${roster.length} players · ${record.record} record</span><span class="roster-preview">${roster.map(p=>safe(p.player)+(p.captain?" (C)":"")).join(" · ")||"Roster not entered yet"}</span><span class="roster-link">View season stats →</span></button>`;
+    return `<button type="button" class="team-card roster-card" data-team="${safe(t.team_id)}" aria-haspopup="dialog" aria-controls="team-details">${teamPhoto(t)}<span class="roster-card-title"><span class="team-dot" style="background:${color}"></span>${teamLabel(t.team_name)}</span><span>${roster.length} players · ${record.record} record</span><span class="roster-preview">${roster.map(p=>safe(p.player)+(p.captain?" (C)":"")).join(" · ")||"Roster not entered yet"}</span><span class="roster-link">View season stats →</span></button>`;
   }).join("")||`<div class="empty-state">Add your six teams to the Teams tab.</div>`;
-  document.querySelectorAll(".roster-card").forEach(btn=>btn.addEventListener("click",()=>{selectedTeam=btn.dataset.team;document.querySelectorAll(".roster-card").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));renderTeamDetails();const panel=$("team-details");if(panel&&!panel.hidden){panel.scrollIntoView({behavior:"smooth",block:"start"});panel.focus({preventScroll:true});}}));
+  document.querySelectorAll(".roster-card").forEach(btn=>btn.addEventListener("click",()=>{selectedTeam=btn.dataset.team;renderTeamDetails();const panel=$("team-details");if(!panel.open){panel.showModal();panel.scrollTop=0;}}));
   renderTeamDetails();
 }
 function renderTeamDetails(){
   const t=leagueData.teams.find(t=>t.team_id===selectedTeam), panel=$("team-details");
-  panel.hidden=!t;if(!t)return;
+  if(!t){if(panel.open)panel.close();return;}
   const record=teamRecord(t,statsPeriod),rows=teamRoster(t),sort=$("roster-sort").value;
   rows.sort((a,b)=>sort==="name"?Number(b.captain)-Number(a.captain)||a.player.localeCompare(b.player):shotSort(b,sort)-shotSort(a,sort)||a.player.localeCompare(b.player));
   $("roster-title").innerHTML=teamLabel(t.team_name);
@@ -258,6 +258,9 @@ $("player-search").addEventListener("input",renderPlayers);
 $("player-sort").addEventListener("change",renderPlayers);
 $("close-dialog").addEventListener("click",()=>$("game-dialog").close());
 $("game-dialog").addEventListener("click",e=>{if(e.target===$("game-dialog"))$("game-dialog").close()});
+$("close-team").addEventListener("click",() => $("team-details").close());
+$("team-details").addEventListener("click",e=>{if(e.target===$("team-details")){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+$("team-details").addEventListener("close",()=>{if(!$("team-details").open)Array.from(document.querySelectorAll(".roster-card")).find(b=>b.dataset.team===selectedTeam)?.focus({preventScroll:true});});
 $("roster-sort").addEventListener("change",renderTeamDetails);
 function imageUrl(value){try{const u=new URL(value);return u.protocol==="https:"?u.href:"";}catch{return "";}}
 function imageMarkup(url,cls,alt){const src=imageUrl(url);return src?`<img class="${cls}" src="${safe(src)}" alt="${safe(alt)}" loading="lazy" referrerpolicy="no-referrer">`:"";}

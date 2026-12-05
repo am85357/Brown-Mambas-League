@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>League Central | Basketball League</title>
-  <link rel="stylesheet" href="styles.css?v=shooting1">
+  <link rel="stylesheet" href="styles.css?v=teampopup1">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
   </style>
@@ -91,8 +91,14 @@
     <section class="view" id="view-teams">
       <div class="section-heading"><div><p class="eyebrow">SIX TEAMS. ONE LEAGUE.</p><h2>Teams</h2></div></div><div class="table-tools"><label class="select-wrap">Statistics <select class="stats-period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label></div>
       <div id="teams-grid" class="teams-grid"></div>
-      <section id="team-details" class="team-details" tabindex="-1" hidden>
-        <div class="section-heading"><div><p class="eyebrow">ROSTER &amp; SEASON STATISTICS</p><h2 id="roster-title"></h2></div></div>
+
+    </section>
+  </main>
+
+  <footer><span>LEAGUE CENTRAL</span><span>Community basketball • Stats updated from the league spreadsheet</span><a id="photo-admin" class="photo-action" target="_blank" rel="noopener noreferrer">Admin</a></footer>
+
+      <dialog id="team-details" class="game-dialog team-details" aria-labelledby="roster-title">
+        <div class="dialog-top team-dialog-top"><div><p class="eyebrow">ROSTER &amp; SEASON STATISTICS</p><h2 id="roster-title"></h2></div><button type="button" class="close-dialog" id="close-team" aria-label="Close team details" autofocus>×</button></div>
         <div class="summary-grid"><article class="summary-card"><span class="summary-label">RECORD</span><strong id="roster-record"></strong></article><article class="summary-card"><span class="summary-label">PLAYERS</span><strong id="roster-count"></strong></article><article class="summary-card"><span class="summary-label">TEAM PPG</span><strong id="roster-ppg"></strong></article></div>
         <div id="team-upload-links" class="photo-actions"></div><p id="roster-status" class="data-status error" role="status"></p>
         <p id="team-shooting"></p><div class="table-tools"><label class="select-wrap">Statistics Period <select class="stats-period" aria-label="Team statistics period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label><label class="select-wrap">Sort players <select id="roster-sort"><option value="name">Captain / name</option><option value="gp">Games played</option><option value="points">Total points</option><option value="rebounds">Total rebounds</option><option value="ppg">Points per game</option><option value="rpg">Rebounds per game</option><option value="3pa">3PA</option><option value="3pm">3PM</option><option value="3pct">3P%</option><option value="ftm">FTM</option><option value="fta">FTA</option><option value="ftpct">FT%</option></select></label></div>
@@ -101,11 +107,7 @@
           <div class="section-heading"><h2 id="team-schedule-title">Full season schedule</h2></div>
           <div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>TIME</th><th>OPPONENT</th><th>JERSEY</th><th>RESULT</th><th>SCORE</th></tr></thead><tbody id="team-schedule-body"></tbody></table></div>
         </section>
-      </section>
-    </section>
-  </main>
-
-  <footer><span>LEAGUE CENTRAL</span><span>Community basketball • Stats updated from the league spreadsheet</span><a id="photo-admin" class="photo-action" target="_blank" rel="noopener noreferrer">Admin</a></footer>
+      </dialog>
 
   <dialog id="game-dialog" class="game-dialog">
     <div class="dialog-top"><div><p class="eyebrow" id="dialog-week">WEEK</p><h2 id="dialog-title">Game box score</h2></div><button class="close-dialog" id="close-dialog" aria-label="Close">×</button></div>
@@ -121,6 +123,6 @@
     <div id="player-upload-links" class="photo-actions"></div><p id="profile-summary" class="profile-summary"></p><h3>Game history</h3><div class="table-wrap"><table><thead><tr><th>WEEK</th><th>DATE</th><th>OPPONENT</th><th>RESULT</th><th>SCORE</th><th>PTS</th><th>REB</th><th>3PA</th><th>3PM</th><th>3P%</th><th>FTM</th><th>FTA</th><th>FT%</th><th>STATUS</th></tr></thead><tbody id="profile-body"></tbody></table></div><p class="profile-note">No stats / DNP means no player statistics were recorded for that completed game.</p>
   </dialog>
   <script src="config.js?v=season12"></script>
-  <script src="app.js?v=shooting1"></script>
+  <script src="app.js?v=teampopup1"></script>
 </body>
 </html>
