@@ -83,3 +83,5 @@ body:has(dialog[open]){overflow:hidden;}
 .box-team-link:focus-visible,.back-to-box:focus-visible{outline:2px solid #d97706;outline-offset:3px;}
 .back-to-box{font:inherit;font-weight:700;color:var(--navy);background:#eff3f6;border:0;border-radius:8px;padding:8px 12px;margin-bottom:8px;cursor:pointer;}
 .back-to-box[hidden]{display:none;}
+
+.schedule-phase{font-size:22px;margin:20px 0 2px;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:8px}.schedule-phase.playoffs,.team-phase.playoffs th{color:#a65313}.team-phase th{background:#eef2f6;text-align:left;font-weight:800;padding:12px}

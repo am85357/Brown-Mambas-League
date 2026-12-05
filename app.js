@@ -48,7 +48,12 @@ function shotSort(p,k){return k==='3pct'?shotPct(p,'3pa','3pm')??-1:k==='ftpct'?
 function shotMin(){return ({regular:10,playoffs:3,all:13})[statsPeriod];}
 
 let statsPeriod="regular";
-function periodGames(period=statsPeriod){return leagueData.games.filter(g=>{const w=Number(g.week);return normalized(g.status)==="final"&&Number.isInteger(w)&&w>0&&(period==="all"||(period==="regular"?w<=9:w>9));});}
+function regularWeeks(){const n=Number(config.regularSeasonWeeks??9);return Number.isInteger(n)&&n>=0?n:9;}
+function gameType(g){const type=normalized(g.game_type);if(['playoffs','playoff','postseason'].includes(type))return 'playoffs';if(['regular season','regular','regular-season'].includes(type))return 'regular';return Number(g.week)>regularWeeks()?'playoffs':'regular';}
+function phaseLabel(type){return type==='playoffs'?'Playoff Games':'Regular Season Games';}
+function phaseOrder(a,b){return Number(gameType(a)==='playoffs')-Number(gameType(b)==='playoffs');}
+
+function periodGames(period=statsPeriod){return leagueData.games.filter(g=>{const w=Number(g.week);return normalized(g.status)==="final"&&Number.isInteger(w)&&w>0&&(period==="all"||gameType(g)===period);});}
 function periodStats(period=statsPeriod){const ids=new Set(periodGames(period).map(g=>g.game_id));return leagueData.playerStats.filter(s=>ids.has(s.game_id));}
 function totals(period=statsPeriod){
   const map=new Map();
@@ -105,12 +110,14 @@ function renderSchedule(){
   select.innerHTML='<option value="all">Full Season</option>'+weeks.map(w=>`<option value="${safe(w)}">Week ${safe(w)}</option>`).join("");
   if(old==="all"||weeks.includes(old))select.value=old;
   const week=select.value||"all";
-  const games=leagueData.games.filter(g=>week==="all"||String(g.week||"1")===week).sort((a,b)=>Number(a.week||1)-Number(b.week||1)||String(a.date||"").localeCompare(String(b.date||"")));
+  const games=leagueData.games.filter(g=>week==="all"||String(g.week||"1")===week).sort((a,b)=>phaseOrder(a,b)||Number(a.week||1)-Number(b.week||1)||String(a.date||"").localeCompare(String(b.date||"")));
   $("schedule-list").innerHTML=games.length?games.map((g,i)=>{
-    const heading=week==="all"&&(i===0||String(g.week||1)!==String(games[i-1].week||1))?`<div class="week-label">WEEK ${safe(g.week||1)}</div>`:"";
+    const newPhase=i===0||gameType(g)!==gameType(games[i-1]);
+    const phase=newPhase?`<h2 class="schedule-phase ${gameType(g)}">${phaseLabel(gameType(g))}</h2>`:"";
+    const heading=week==="all"&&(newPhase||String(g.week||1)!==String(games[i-1].week||1))?`<div class="week-label">WEEK ${safe(g.week||1)}</div>`:"";
     const final=(g.status||"").toLowerCase()==="final";
     const score=final?`${number(g.home_score)} – ${number(g.away_score)}`:"VS";
-    return `${heading}<section class="game-with-volunteers"><article class="game-card" data-game="${safe(g.game_id)}" tabindex="0" role="button" aria-label="View ${safe(g.home_team)} versus ${safe(g.away_team)} box score">
+    return `${phase}${heading}<section class="game-with-volunteers"><article class="game-card" data-game="${safe(g.game_id)}" tabindex="0" role="button" aria-label="View ${safe(g.home_team)} versus ${safe(g.away_team)} box score">
       <div class="game-date"><strong>${safe(dateLabel(g.date))}</strong>${safe(g.time||"Time TBD")}</div>
       <div class="matchup"><span class="team-name">${teamLabel(g.home_team,"White")}${scheduleRecord(g.home_team)}</span><span class="versus">VS</span><span class="team-name">${teamLabel(g.away_team,"Black")}${scheduleRecord(g.away_team)}</span></div>
       <div class="game-result"><strong>${safe(score)}</strong><span class="status-tag ${final?"":"upcoming"}">${safe(g.status||"Scheduled")}</span></div>
@@ -204,12 +211,10 @@ function renderTeamSchedule(t){
     const result=valid?(number(own)>number(opp)?"W":number(own)<number(opp)?"L":"T"):(g.status||"Scheduled");
     return `<tr><td>${safe(g.week||"—")}</td><td>${safe(dateLabel(g.date))}</td><td>${safe(g.time||"TBD")}</td><td>${teamLabel(home?g.away_team:g.home_team)}</td><td>${home?"White":"Black"}</td><td class="${valid?"result-"+result:""}">${safe(result)}</td><td>${valid?`${number(own)}–${number(opp)}`:"—"}</td></tr>`;
   };
-  $("team-schedule-body").innerHTML=weeks.map(w=>{
-    const matches=games.filter(g=>Number(g.week)===w);
-    if(matches.length)return matches.map(gameRow).join("");
-    if(w>9)return ""; // Playoff weeks only show actual scheduled games.
-    return `<tr><td>${w}</td><td>—</td><td>—</td><td><strong>Bye</strong></td><td>—</td><td>—</td><td>—</td></tr>`;
-  }).join("")+games.filter(g=>!weeks.includes(Number(g.week))).map(gameRow).join("");
+  const section=(type,rows)=>rows.length?`<tr class="team-phase ${type}"><th colspan="7" scope="colgroup">${phaseLabel(type)}</th></tr>${rows.join('')}`:'';
+  const regular=weeks.flatMap(w=>{const matches=games.filter(g=>Number(g.week)===w&&gameType(g)==='regular');if(matches.length)return matches.map(gameRow);const weekGames=leagueData.games.filter(g=>Number(g.week)===w);const regularWeek=weekGames.length?weekGames.some(g=>gameType(g)==='regular'):w<=regularWeeks();if(!regularWeek)return [];return [`<tr><td>${w}</td><td>—</td><td>—</td><td><strong>Bye</strong></td><td>—</td><td>—</td><td>—</td></tr>`];});
+  regular.push(...games.filter(g=>gameType(g)==='regular'&&!weeks.includes(Number(g.week))).map(gameRow));
+  $("team-schedule-body").innerHTML=section('regular',regular)+section('playoffs',games.filter(g=>gameType(g)==='playoffs').map(gameRow));
 }
 let boxReturn=null;
 function boxTeamLink(name,jersey){
@@ -237,7 +242,7 @@ $("team-details").addEventListener("cancel",e=>{if(boxReturn){e.preventDefault()
 function openGame(id){
   const g=leagueData.games.find(x=>x.game_id===id);if(!g)return;
   const stats=leagueData.playerStats.filter(s=>s.game_id===id);
-  $("dialog-week").textContent=`WEEK ${g.week||"—"} • ${dateLabel(g.date)}`;
+  $("dialog-week").textContent=`${gameType(g)==="playoffs"?"PLAYOFFS • ":""}WEEK ${g.week||"—"} • ${dateLabel(g.date)}`;
   $("dialog-title").textContent="Game box score";
   $("home-team-heading").innerHTML=boxTeamLink(g.home_team,"White");$("away-team-heading").innerHTML=boxTeamLink(g.away_team,"Black");
   const final=(g.status||"").toLowerCase()==="final";
