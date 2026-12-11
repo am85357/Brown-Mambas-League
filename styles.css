@@ -87,3 +87,16 @@ body:has(dialog[open]){overflow:hidden;}
 .schedule-phase{font-size:22px;margin:20px 0 2px;color:var(--navy);border-bottom:2px solid var(--line);padding-bottom:8px}.schedule-phase.playoffs,.team-phase.playoffs th{color:#a65313}.team-phase th{background:#eef2f6;text-align:left;font-weight:800;padding:12px}
 
 .streak{white-space:nowrap;font-weight:800}.streak.result-T,.streak.result-{color:var(--muted)}
+
+/* Standings: align each column heading with its values. */
+#view-standings table th,
+#view-standings table td,
+#view-standings table td.num {
+  text-align: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+#view-standings table th:nth-child(2),
+#view-standings table td:nth-child(2) {
+  text-align: left;
+}
