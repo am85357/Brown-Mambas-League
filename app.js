@@ -168,14 +168,28 @@ function teamRecord(t,period="regular"){
     const own=number(home?g.home_score:g.away_score),other=number(home?g.away_score:g.home_score);
     gp++;points+=own;against+=other;if(own>other)wins++;else if(own<other)losses++;else ties++;
   });
-  return {wins,losses,ties,gp,points,against,diff:points-against,pct:gp?(wins+ties/2)/gp:0,record:`${wins}–${losses}${ties?`–${ties}`:""}`,ppg:gp?points/gp:0};
+  return {wins,losses,ties,gp,points,against,diff:points-against,pct:gp?wins/gp:0,record:`${wins}–${losses}${ties?`–${ties}`:""}`,ppg:gp?points/gp:0};
+}
+function streakTime(value){
+  const m=String(value||'').trim().match(/^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm)?$/i);
+  if(!m)return -1;
+  let h=Number(m[1]);if(m[3])h=h%12+(m[3].toLowerCase()==='pm'?12:0);
+  return h*60+Number(m[2]||0);
+}
+function teamStreak(t){
+  const games=periodGames('regular').filter(g=>[g.home_score,g.away_score].every(v=>String(v??'').trim()!==''&&Number.isFinite(Number(v)))&&(teamMatches(g.home_team,t)||teamMatches(g.away_team,t)));
+  games.sort((a,b)=>number(a.week)-number(b.week)||(Date.parse(a.date)-Date.parse(b.date)||0)||streakTime(a.time)-streakTime(b.time)||String(a.game_id).localeCompare(String(b.game_id),undefined,{numeric:true}));
+  let kind='',count=0;
+  for(const g of games){const home=teamMatches(g.home_team,t),diff=Number(g.home_score)-Number(g.away_score),own=home?diff:-diff;const result=own>0?'W':own<0?'L':'T';count=result===kind?count+1:1;kind=result;}
+  return {kind,label:count?kind+count:'—'};
 }
 function renderStandings(){
   const rows=leagueData.teams.map(t=>({t,...teamRecord(t)})).sort((a,b)=>b.pct-a.pct||b.diff-a.diff||a.t.team_name.localeCompare(b.t.team_name));
   $("standings-body").innerHTML=rows.map((r,i)=>{
     const color=/^#[0-9a-f]{6}$/i.test(r.t.color||"")?r.t.color:"#f28b36";
     const diff=(r.diff>0?"+":"")+r.diff;
-    return `<tr><td>${i+1}</td><td><span class="team-dot" style="background:${color}"></span>${teamLabel(r.t.team_name)}</td><td class="num">${r.gp}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num">${r.ties}</td><td class="num">${r.gp?(r.pct*100).toFixed(1)+"%":"—"}</td><td class="num">${r.points}</td><td class="num">${r.against}</td><td class="num">${diff}</td></tr>`;
+    const streak=teamStreak(r.t);
+    return `<tr><td>${i+1}</td><td><span class="team-dot" style="background:${color}"></span>${teamLabel(r.t.team_name)}</td><td class="num">${r.gp}</td><td class="num">${r.wins}</td><td class="num">${r.losses}</td><td class="num">${r.gp?(r.pct*100).toFixed(1)+"%":"—"}</td><td class="num streak result-${streak.kind}">${streak.label}</td><td class="num">${r.points}</td><td class="num">${r.against}</td><td class="num">${diff}</td></tr>`;
   }).join("")||'<tr><td colspan="10">No teams entered yet.</td></tr>';
 }
 function renderTeams(){
