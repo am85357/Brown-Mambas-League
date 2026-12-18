@@ -8,6 +8,20 @@
   <link rel="stylesheet" href="styles.css?v=standings20261211b">
   <style>
     .schedule-record { font-size: .65em; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    /* League documents: scoped to the Rules & Regulations tab. */
+    .rules-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .rules-card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:22px; min-width:0; }
+    .rules-card h3 { margin:0; color:var(--navy); font-size:19px; line-height:1.3; }
+    .rules-card p { margin:0; font-size:13px; color:#526477; line-height:1.6; flex:1; }
+    .rules-card .rules-meta { font-size:11px; color:#526477; font-weight:700; }
+    .rules-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+    .rules-actions a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border-radius:8px; padding:10px 14px; font:700 13px Inter,Arial,sans-serif; text-decoration:none; border:1px solid var(--navy); }
+    .rules-actions .rules-view { color:white; background:var(--navy); }
+    .rules-actions .rules-view:hover { background:var(--navy2); }
+    .rules-actions .rules-download { color:var(--navy); background:white; }
+    .rules-actions .rules-download:hover { background:var(--paper); }
+    .rules-actions a:focus-visible { outline:3px solid var(--orange); outline-offset:3px; }
+    @media(max-width:680px) { .rules-grid { grid-template-columns:1fr; } .rules-card { padding:18px; } }
   </style>
 </head>
 <body>
@@ -43,6 +57,7 @@
       <button class="nav-button" data-view="standings">Standings</button>
       <button class="nav-button" data-view="players">Players</button>
       <button class="nav-button" data-view="leaders">Stat Leaders</button>
+      <button class="nav-button" data-view="rules">Rules &amp; Regulations</button>
     </nav>
 
     <div id="data-status" class="data-status" role="status">Loading league data…</div>
@@ -96,6 +111,29 @@
       <div class="section-heading"><div><p class="eyebrow">SIX TEAMS. ONE LEAGUE.</p><h2>Teams</h2></div></div><div class="table-tools"><label class="select-wrap">Statistics <select class="stats-period"><option value="regular">Regular Season</option><option value="playoffs">Playoffs</option><option value="all">Combined</option></select></label></div>
       <div id="teams-grid" class="teams-grid"></div>
 
+    </section>
+    <section class="view" id="view-rules" aria-labelledby="rules-title">
+      <div class="section-heading"><h2 id="rules-title">Rules &amp; Regulations</h2></div>
+      <div class="rules-grid">
+        <article class="rules-card">
+          <span class="rules-meta">PDF · 5 pages</span>
+          <h3>Tuesday Night League Rules and Regulations</h3>
+          <p>Official league rules and regulations for players, captains, and game officials.</p>
+          <div class="rules-actions">
+            <a class="rules-view" href="league-rules.pdf" target="_blank" rel="noopener noreferrer" aria-label="View league rules (opens in a new tab)">View Rules</a>
+            <a class="rules-download" href="league-rules.pdf" download aria-label="Download league rules PDF">Download PDF</a>
+          </div>
+        </article>
+        <article class="rules-card">
+          <span class="rules-meta">PDF · 1 page</span>
+          <h3>Referee Cheat Sheet</h3>
+          <p>Quick game-day reference for referees to review before officiating.</p>
+          <div class="rules-actions">
+            <a class="rules-view" href="referee-cheat-sheet.pdf" target="_blank" rel="noopener noreferrer" aria-label="View referee cheat sheet (opens in a new tab)">View Cheat Sheet</a>
+            <a class="rules-download" href="referee-cheat-sheet.pdf" download aria-label="Download referee cheat sheet PDF">Download PDF</a>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
